@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  personality-rag-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: personality-rag-api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount your PDF data directory
+      - ./data:/app/data:ro
+      # Persist indices between container restarts
+      - ./indices:/app/indices
+    environment:
+      - DATA_PATH=/app/data
+      - INDICES_PATH=/app/indices
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - DEVICE=cpu
+      # Uncomment to enable API key authentication
+      # - API_KEY=your-secret-api-key
+      # Uncomment to customize models
+      # - EMBEDDING_MODEL=BAAI/bge-base-en-v1.5
+      # - RERANKER_MODEL=cross-encoder/ms-marco-MiniLM-L-6-v2
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+  # Optional: GPU-enabled version (requires nvidia-docker)
+  # Uncomment this and comment out the CPU version above
+  # personality-rag-api-gpu:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   container_name: personality-rag-api-gpu
+  #   ports:
+  #     - "8000:8000"
+  #   volumes:
+  #     - ./data:/app/data:ro
+  #     - ./indices:/app/indices
+  #   environment:
+  #     - DEVICE=cuda
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: 1
+  #             capabilities: [gpu]
+  #   restart: unless-stopped

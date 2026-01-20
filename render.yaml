@@ -1,0 +1,36 @@
+# Render Blueprint Configuration
+# https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: personality-rag-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+
+    # Instance configuration
+    plan: starter  # starter, standard, pro
+    region: oregon  # oregon, frankfurt, singapore, ohio
+
+    # Health check
+    healthCheckPath: /health
+
+    # Environment variables
+    envVars:
+      - key: DATA_PATH
+        value: /app/data
+      - key: INDICES_PATH
+        value: /app/indices
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: DEVICE
+        value: cpu
+      # Uncomment to enable API key
+      # - key: API_KEY
+      #   generateValue: true  # Auto-generate a secure key
+
+    # Persistent disk for indices (optional - adds cost)
+    # disk:
+    #   name: rag-indices
+    #   mountPath: /app/indices
+    #   sizeGB: 1
